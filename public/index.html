@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UsaHost — Deploy Static Sites Instantly</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<link rel="shortcut icon" href="favicon.png" type="image/png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="notif-zone"></div>
+<div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+<!-- SVG DEFS (icon symbols) -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="ico-usahost-rabbit" viewBox="0 0 512 512"><path fill="currentColor" d="M437.276 414.686c3.512-22.157 1.446-47.289-11.063-74.848-34.439-75.922-110.485-82.832-163.496-108.181-19.172-9.162-31.711-23.624-38.612-42.062 0 0-10.216-26.454-5.185-44.933 5.185-19.017 23.324-39.438 29.966-65.096 16.703-64.529 2.882-99.092-40.337-67.99-44.324 31.929-44.933 111.776-44.933 111.776s1.157 2.872-1.147 7.5c-3.626 7.293-17.715 4.814-16.135-57.05 1.064-41.534-34.573-101.973-62.214-29.387-13.986 36.68 24.212 99.67 24.212 99.67s-28.344 16.868-46.689 45.512C34 232.804 42.285 252.14 49.546 269.101c15.556 36.299 57.029 1.725 79.506 77.772 8.594 29.056 6.797 115.34-7.727 127.786-14.523 12.457-4.142 33.2-4.142 33.2h62.215s2.996-63.02 21.092-52.681c32.27 18.428 59.788 15.34 36.98 23.634C214.664 487.096 216.73 512 216.73 512h157.639c6.229-3.905 21.186-15.814 35.12-34.181 6.384 5.568 14.616 9.049 23.748 9.049 20.06 0 36.298-16.258 36.298-36.298 0-18.655-14.142-33.86-32.258-35.884z"/></symbol>
+  <symbol id="ico-logo" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></symbol>
+  <symbol id="ico-github" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></symbol>
+  <symbol id="ico-upload" viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></symbol>
+  <symbol id="ico-box" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></symbol>
+  <symbol id="ico-chart" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></symbol>
+  <symbol id="ico-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></symbol>
+  <symbol id="ico-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></symbol>
+  <symbol id="ico-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 00-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 012-3.95A12.88 12.88 0 0122 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 01-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></symbol>
+  <symbol id="ico-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="ico-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="ico-star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+  <symbol id="ico-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></symbol>
+  <symbol id="ico-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></symbol>
+  <symbol id="ico-refresh" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></symbol>
+  <symbol id="ico-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="ico-eye-off" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></symbol>
+  <symbol id="ico-key" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></symbol>
+  <symbol id="ico-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></symbol>
+  <symbol id="ico-folder" viewBox="0 0 24 24"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></symbol>
+  <symbol id="ico-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></symbol>
+  <symbol id="ico-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+  <symbol id="ico-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></symbol>
+  <symbol id="ico-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+  <symbol id="ico-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+  <symbol id="ico-chevron-left" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></symbol>
+  <symbol id="ico-chevron-right" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></symbol>
+  <symbol id="ico-menu" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></symbol>
+  <symbol id="ico-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 011.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></symbol>
+  <symbol id="ico-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></symbol>
+  <symbol id="ico-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+  <symbol id="ico-arrow-left" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
+  <symbol id="ico-zap" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+  <symbol id="ico-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></symbol>
+  <symbol id="ico-cloud" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 109 20h9a5 5 0 000-10z"/></symbol>
+  <symbol id="ico-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+  <symbol id="ico-lightbulb" viewBox="0 0 24 24"><line x1="9" y1="18" x2="15" y2="18"/><line x1="10" y1="22" x2="14" y2="22"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0018 8 6 6 0 006 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 018.91 14"/></symbol>
+  <symbol id="ico-triangle-warn" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+  <symbol id="ico-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+</svg>
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo" id="logo-nav">
+    <div class="logo-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="white" stroke="none"><use href="#ico-usahost-rabbit"/></svg>
+    </div>
+    <span class="logo-text">UsaHost</span>
+    <span class="logo-ver">v4</span>
+  </div>
+
+  <button class="sb-toggle" id="sb-toggle" title="Toggle sidebar">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><use href="#ico-chevron-left" id="sb-toggle-icon"/></svg>
+  </button>
+
+  <div id="sidebar-nav">
+    <div class="nav-group">
+      <span class="nav-label">General</span>
+      <a class="nav-item active" id="nav-home" href="#" data-tip="Home">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-rocket"/></svg>
+        <span>Home</span>
+      </a>
+      <a class="nav-item" id="nav-docs" href="#" data-tip="Docs">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-book"/></svg>
+        <span>Documentation</span>
+      </a>
+    </div>
+
+    <div id="auth-nav" class="hidden">
+      <div class="nav-group">
+        <span class="nav-label">Deploy</span>
+        <a class="nav-item" id="nav-github" href="#" data-tip="GitHub Deploy">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-github"/></svg>
+          <span>GitHub Deploy</span>
+        </a>
+        <a class="nav-item" id="nav-upload" href="#" data-tip="Manual Upload">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-upload"/></svg>
+          <span>Manual Upload</span>
+          <span class="new-badge">NEW</span>
+        </a>
+      </div>
+      <div class="nav-group">
+        <span class="nav-label">Manage</span>
+        <a class="nav-item" id="nav-projects" href="#" data-tip="My Projects">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-box"/></svg>
+          <span>My Projects</span>
+          <span class="nav-badge" id="nb-proj">0</span>
+        </a>
+        <a class="nav-item" id="nav-analytics" href="#" data-tip="Analytics">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-chart"/></svg>
+          <span>Analytics</span>
+        </a>
+        <a class="nav-item" id="nav-settings" href="#" data-tip="Settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-gear"/></svg>
+          <span>Settings</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="theme-strip" id="theme-strip">
+      <div class="td active" data-theme="midnight"></div>
+      <div class="td" data-theme="cosmic"></div>
+      <div class="td" data-theme="ember"></div>
+      <div class="td" data-theme="arctic"></div>
+      <div class="td" data-theme="forest"></div>
+      <div class="td" data-theme="dawn"></div>
+      <div class="td" data-theme="rose"></div>
+    </div>
+
+    <div class="user-card hidden" id="user-card">
+      <div class="user-av" id="sb-av">?</div>
+      <div class="user-info">
+        <div class="user-name" id="sb-name">—</div>
+        <div class="user-handle" id="sb-handle">—</div>
+      </div>
+    </div>
+
+    <button class="sidebar-btn danger hidden" id="logout-btn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      <span>Sign out</span>
+    </button>
+
+    <button class="sidebar-btn hidden" id="sb-login-btn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-github"/></svg>
+      <span>Sign in with GitHub</span>
+    </button>
+  </div>
+</aside>
+
+<!-- ═══ TOPBAR (mobile) ═══ -->
+<div class="topbar" id="topbar">
+  <button class="icon-btn" id="hamburger">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-menu"/></svg>
+  </button>
+  <div class="logo-icon" style="width:28px;height:28px;border-radius:8px;background:var(--grad);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="white" stroke="none"><use href="#ico-usahost-rabbit"/></svg>
+  </div>
+  <span style="font-family:var(--display);font-size:16px;font-weight:800;color:var(--text)">UsaHost</span>
+  <div class="tb-actions">
+    <button class="icon-btn" id="tb-theme" title="Cycle theme">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-palette"/></svg>
+    </button>
+    <button class="icon-btn hidden" id="tb-login" title="Sign in">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-github"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ═══ MAIN ═══ -->
+<div class="main" id="main">
+
+<!-- ════ HOME ════ -->
+<div id="pg-home">
+  <div class="home-glow home-glow-1"></div>
+  <div class="home-glow home-glow-2"></div>
+
+  <nav class="home-nav">
+    <div class="home-nav-logo">
+      <div class="logo-icon-nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="white"><use href="#ico-usahost-rabbit"/></svg></div>
+      <span class="home-nav-logo-text">UsaHost</span>
+    </div>
+    <div class="home-nav-links">
+      <a href="#" id="hn-features">Features</a>
+      <a href="#" id="hn-how">How it works</a>
+      <a href="#" id="hn-docs">Docs</a>
+    </div>
+    <div class="home-nav-actions">
+      <!-- ▼ CHANGED: button now redirects to /auth/github instead of opening a modal -->
+      <button class="btn btn-ghost btn-sm" id="home-login-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-github"/></svg>
+        Sign in
+      </button>
+      <button class="btn btn-primary btn-sm" id="home-start-btn">Get started free</button>
+    </div>
+  </nav>
+
+  <section class="hero" id="hero-section">
+    <div class="hero-inner">
+      <div class="hero-eyebrow">
+        <span class="dot"></span> Zero-config · Static Hosting · Instant Preview
+      </div>
+      <h1 class="hero-title">Ship sites.<br>Not configs.</h1>
+      <p class="hero-sub">Deploy any static site from GitHub or upload a single HTML file. Get a live preview URL in seconds — no CLI, no YAML, no drama.</p>
+      <div class="hero-ctas">
+        <button class="btn btn-primary btn-lg" id="hero-github-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-github"/></svg>
+          Deploy from GitHub
+        </button>
+        <button class="btn btn-ghost btn-lg" id="hero-upload-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-upload"/></svg>
+          Upload HTML File
+        </button>
+      </div>
+      <div class="hero-stats">
+        <div><div class="stat-num">Ꝏ</div><div class="stat-label">Free deploys</div></div>
+        <div><div class="stat-num">3s</div><div class="stat-label">Deploy time</div></div>
+        <div><div class="stat-num">7</div><div class="stat-label">Themes</div></div>
+        <div><div class="stat-num">100%</div><div class="stat-label">Privacy safe</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features-section" id="features-section">
+    <div style="max-width:1060px;margin:0 auto">
+      <div class="section-title">Everything you need to ship.</div>
+      <div class="section-sub">From repo selection to live URL — we handle the entire pipeline so you don't have to.</div>
+      <div class="features-grid">
+        <div class="feat-card"><div class="feat-icon"><svg viewBox="0 0 24 24"><use href="#ico-zap"/></svg></div><div class="feat-title">Instant Deploy</div><div class="feat-desc">Pick a repo with <code>index.html</code> and get a live preview URL in under 3 seconds. No build step needed.</div></div>
+        <div class="feat-card"><div class="feat-icon"><svg viewBox="0 0 24 24"><use href="#ico-upload"/></svg></div><div class="feat-title">Single File Upload</div><div class="feat-desc">Upload a single HTML file directly — no GitHub account required. Perfect for quick prototypes.</div></div>
+        <div class="feat-card"><div class="feat-icon"><svg viewBox="0 0 24 24"><use href="#ico-github"/></svg></div><div class="feat-title">Branch Picker</div><div class="feat-desc">Deploy from any branch — main, master, gh-pages, dev, or custom. We scan and verify automatically.</div></div>
+        <div class="feat-card"><div class="feat-icon"><svg viewBox="0 0 24 24"><use href="#ico-cpu"/></svg></div><div class="feat-title">Framework Detect</div><div class="feat-desc">Auto-detects Next.js, React, Vue, Vite, Astro, and Vanilla HTML from your project config files.</div></div>
+        <div class="feat-card"><div class="feat-icon"><svg viewBox="0 0 24 24"><use href="#ico-palette"/></svg></div><div class="feat-title">7 Themes</div><div class="feat-desc">Midnight, Cosmic, Ember, Arctic, Forest, Dawn, and Rose — customize the entire interface to your taste.</div></div>
+        <div class="feat-card"><div class="feat-icon"><svg viewBox="0 0 24 24"><use href="#ico-chart"/></svg></div><div class="feat-title">Analytics</div><div class="feat-desc">Track your deployments, activity history, and project stats all in one clean dashboard view.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="how-section" id="how-section">
+    <div style="max-width:1060px;margin:0 auto">
+      <div class="section-title">How it works.</div>
+      <div class="section-sub">Four simple steps to a live site.</div>
+      <div class="steps-grid">
+        <!-- ▼ CHANGED: Step 1 now says "Sign in with GitHub" via OAuth -->
+        <div class="step-card"><div class="step-num">1</div><div class="step-title">Sign in</div><div class="step-desc">Click "Sign in with GitHub." You'll be redirected to GitHub to approve access — no passwords stored.</div></div>
+        <div class="step-card"><div class="step-num">2</div><div class="step-title">Pick a Repo</div><div class="step-desc">Select any public repo. We scan for index.html across all branches automatically.</div></div>
+        <div class="step-card"><div class="step-num">3</div><div class="step-title">Name Your Site</div><div class="step-desc">Choose a unique slug for your short link at usahost.io/your-site.</div></div>
+        <div class="step-card"><div class="step-num">4</div><div class="step-title">Go Live 🎉</div><div class="step-desc">Your site is deployed. Share the link, manage, redeploy, or delete anytime.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="home-footer">
+    <div>
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:5px">
+        <div style="width:26px;height:26px;border-radius:8px;background:var(--grad);display:flex;align-items:center;justify-content:center">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="white"><use href="#ico-usahost-rabbit"/></svg>
+        </div>
+        <span style="font-family:var(--display);font-weight:800;color:var(--text)">UsaHost</span>
+        <span style="font-family:var(--mono);font-size:10px;color:var(--text3)">v4.0</span>
+      </div>
+      <div style="font-size:11.5px;color:var(--text3)">Deploy static sites instantly. No credentials stored. No repos modified.</div>
+    </div>
+    <div class="footer-links">
+      <a href="#" id="fl-features">Features</a>
+      <a href="#" id="fl-docs">Documentation</a>
+      <a href="#" id="fl-privacy">Privacy</a>
+      <a href="https://github.com/Usa-bunny/Usahost" target="_blank">GitHub</a>
+    </div>
+  </footer>
+</div>
+
+<!-- ════ GITHUB DEPLOY ════ -->
+<div id="pg-github" class="hidden">
+  <div class="inner-wrap fade">
+    <div class="pg-head">
+      <div class="pg-title">GitHub Deploy</div>
+      <div class="pg-sub">Select a repository with <code>index.html</code>. We auto-detect branches and frameworks.</div>
+    </div>
+    <div class="card">
+      <div class="search-bar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-left:12px;flex-shrink:0;color:var(--text3)"><use href="#ico-search"/></svg>
+        <input type="text" id="search-repo" placeholder="Search repositories…" style="margin-left:8px">
+        <div class="search-count" id="repo-count">—</div>
+      </div>
+      <div class="repo-list" id="repo-list"></div>
+      <div id="repo-status"></div>
+      <div id="branch-row" class="hidden" style="display:none">
+        <span style="font-size:12px;color:var(--text2);font-weight:600">Branch:</span>
+        <div class="input-row" style="width:auto;min-width:150px">
+          <select id="branch-select" style="height:40px;font-size:12px;padding:0 10px"></select>
+        </div>
+        <div id="fw-slot"></div>
+      </div>
+      <div style="display:flex;gap:9px;margin-top:14px">
+        <button class="btn btn-ghost" id="gh-back">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-arrow-left"/></svg>
+          Back
+        </button>
+        <button class="btn btn-primary hidden" id="gh-next" disabled>
+          Continue
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-chevron-right"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ SLUG PAGE ════ -->
+<div id="pg-slug" class="hidden">
+  <div class="inner-wrap fade">
+    <div class="pg-head">
+      <div class="pg-title">Name Your Site</div>
+      <div class="pg-sub">Your site gets a short link at <code>usahost.io/slug</code>.</div>
+    </div>
+    <div class="card">
+      <div style="background:var(--surf2);border:1px solid var(--border2);border-radius:var(--r-lg);padding:18px;margin-bottom:20px">
+        <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:12px">Deployment Chain</div>
+        <div>
+          <div style="font-size:10px;color:var(--text3);margin-bottom:3px">Your short link</div>
+          <div class="url-preview" style="margin:0 0 8px">
+            <span style="color:var(--text3)">usahost.io/</span><span class="hl" id="sp-slug">your-site</span>
+            <button class="copy-url-btn" id="copy-short-btn"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-copy"/></svg></button>
+          </div>
+          <div style="text-align:center;color:var(--text3);font-size:11px;margin:6px 0">↓ redirects to</div>
+          <div style="font-size:10px;color:var(--text3);margin-bottom:3px">Preview URL</div>
+          <div class="url-preview" style="margin:0;font-size:11px">
+            htmlpreview.github.io/?https://github.com/<span class="hl" id="sp-repo">user/repo</span>/blob/<span class="hl" id="sp-branch">main</span>/index.html
+          </div>
+        </div>
+      </div>
+      <div class="modal-field">
+        <label class="field-label">Site Slug</label>
+        <div class="input-row" id="slug-inp-row">
+          <span class="inp-pre">usahost.io/</span>
+          <input type="text" id="slug-inp" placeholder="my-portfolio" autocomplete="off">
+          <div class="inp-action" id="slug-avail-icon" style="pointer-events:none">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px;font-family:var(--mono)">a–z · 0–9 · hyphens · 3–48 chars</div>
+      </div>
+      <div id="slug-error" class="chip err hidden" style="margin-bottom:12px;width:100%"></div>
+      <div style="display:flex;gap:9px">
+        <button class="btn btn-ghost" id="slug-back">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-arrow-left"/></svg>
+          Back
+        </button>
+        <button class="btn btn-primary" id="deploy-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-rocket"/></svg>
+          Deploy Now
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ UPLOAD PAGE ════ -->
+<div id="pg-upload" class="hidden">
+  <div class="inner-wrap fade">
+    <div class="pg-head">
+      <div class="pg-title">Manual Upload</div>
+      <div class="pg-sub">Upload a single HTML file — no GitHub account required for quick prototypes.</div>
+    </div>
+    <div class="card">
+      <div class="drop-zone" id="drop-zone">
+        <div class="drop-zone-icon">
+          <svg viewBox="0 0 24 24"><use href="#ico-upload"/></svg>
+        </div>
+        <div class="drop-title">Drop your HTML file here</div>
+        <div class="drop-sub">or click to browse</div>
+        <div class="drop-types">
+          <span class="drop-type-tag">.html</span>
+        </div>
+      </div>
+      <input type="file" id="file-input" accept=".html" style="display:none">
+
+      <div id="upload-filelist" class="hidden" style="margin-top:14px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px">
+          <div class="field-label" style="margin:0">Selected file</div>
+          <button class="btn btn-ghost btn-xs" id="clear-files-btn">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-trash"/></svg>
+            Clear
+          </button>
+        </div>
+        <div class="file-list" id="file-list"></div>
+      </div>
+
+      <div id="upload-slug-section" class="hidden" style="margin-top:18px">
+        <div class="divider"></div>
+        <div class="modal-field">
+          <label class="field-label">Site Slug</label>
+          <div class="input-row" id="upload-slug-row">
+            <span class="inp-pre">usahost.io/</span>
+            <input type="text" id="upload-slug" placeholder="my-site" autocomplete="off">
+            <div class="inp-action" id="upload-avail-icon" style="pointer-events:none">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
+            </div>
+          </div>
+          <div style="font-size:11px;color:var(--text3);margin-top:3px;font-family:var(--mono)">3–48 chars · a–z · 0–9 · hyphens</div>
+        </div>
+        <div id="upload-slug-error" class="chip err hidden" style="margin-bottom:12px;width:100%"></div>
+        <div style="display:flex;gap:9px;margin-top:2px">
+          <button class="btn btn-ghost" id="upload-back">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-arrow-left"/></svg>
+            Back
+          </button>
+          <button class="btn btn-primary" id="upload-deploy-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-upload"/></svg>
+            Deploy Upload
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ LOADING ════ -->
+<div id="pg-loading" class="hidden" style="min-height:100vh;display:flex;align-items:center;justify-content:center">
+  <div class="inner-wrap fade" style="max-width:500px;text-align:center">
+    <div class="card">
+      <div class="deploy-ring"></div>
+      <div style="font-family:var(--display);font-size:21px;font-weight:800;margin-bottom:5px">Deploying your site…</div>
+      <div style="color:var(--text2);font-size:13px;margin-bottom:26px">Preparing your live preview link.</div>
+      <div class="prog-track"><div class="prog-bar" id="prog-bar"></div></div>
+      <div id="deploy-steps">
+        <div class="step-item" id="ds1"><span class="step-dot"></span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-refresh"/></svg> Connecting to source<span class="step-check">✓</span></div>
+        <div class="step-item" id="ds2"><span class="step-dot"></span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-file"/></svg> Verifying index.html<span class="step-check">✓</span></div>
+        <div class="step-item" id="ds3"><span class="step-dot"></span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-cpu"/></svg> Detecting framework<span class="step-check">✓</span></div>
+        <div class="step-item" id="ds4"><span class="step-dot"></span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-link"/></svg> Building preview URL<span class="step-check">✓</span></div>
+        <div class="step-item" id="ds5"><span class="step-dot"></span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-cloud"/></svg> Publishing site<span class="step-check">✓</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ SUCCESS ════ -->
+<div id="pg-success" class="hidden" style="min-height:100vh;display:flex;align-items:center;justify-content:center">
+  <div class="inner-wrap fade" style="max-width:560px;text-align:center">
+    <div class="card">
+      <div class="success-ring"><svg viewBox="0 0 24 24"><use href="#ico-check"/></svg></div>
+      <div style="font-family:var(--display);font-size:24px;font-weight:800;margin-bottom:7px">Site is live! 🎉</div>
+      <div style="color:var(--text2);font-size:13.5px;margin-bottom:26px">Your site has been deployed and is ready to share.</div>
+
+      <div class="field-label" style="text-align:left">Short Link</div>
+      <div class="link-row" style="margin-bottom:9px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><use href="#ico-star"/></svg>
+        <a href="#" id="suc-short" target="_blank"></a>
+        <button class="copy-mini" id="copy-short-suc" title="Copy">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-copy"/></svg>
+        </button>
+      </div>
+      <div class="field-label" style="text-align:left">Preview URL</div>
+      <div class="link-row" style="margin-bottom:26px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-b)" stroke-width="2"><use href="#ico-link"/></svg>
+        <a href="#" id="suc-preview" target="_blank"></a>
+        <button class="copy-mini" id="copy-prev-suc" title="Copy">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-copy"/></svg>
+        </button>
+      </div>
+      <div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-ghost" id="suc-dash">Dashboard</button>
+        <button class="btn btn-soft" id="suc-share">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-share"/></svg>
+          Share
+        </button>
+        <button class="btn btn-primary" id="suc-proj">View Projects</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ PROJECTS ════ -->
+<div id="pg-projects" class="hidden">
+  <div class="inner-wrap fade">
+    <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:22px;flex-wrap:wrap">
+      <div style="flex:1"><div class="pg-title">My Projects</div><div class="pg-sub">All your deployed sites.</div></div>
+      <div style="display:flex;gap:7px">
+        <button class="btn btn-ghost btn-sm" id="refresh-proj-btn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-refresh"/></svg>
+        </button>
+        <button class="btn btn-primary btn-sm" id="new-proj-btn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-plus"/></svg>
+          New Project
+        </button>
+      </div>
+    </div>
+    <div style="display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap">
+      <button class="btn btn-soft btn-sm filter-btn active" data-filter="all">All</button>
+      <button class="btn btn-ghost btn-sm filter-btn" data-filter="github">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-github"/></svg>
+        GitHub
+      </button>
+      <button class="btn btn-ghost btn-sm filter-btn" data-filter="upload">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-upload"/></svg>
+        Uploaded
+      </button>
+    </div>
+    <div id="proj-container"></div>
+  </div>
+</div>
+
+<!-- ════ ANALYTICS ════ -->
+<div id="pg-analytics" class="hidden">
+  <div class="inner-wrap fade">
+    <div class="pg-head"><div class="pg-title">Analytics</div><div class="pg-sub">Track your deployment activity and project stats.</div></div>
+    <div class="stat-grid" id="analytics-stats"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+      <div class="card card-sm">
+        <div style="font-family:var(--display);font-size:14.5px;font-weight:700;color:var(--text);margin-bottom:14px">Deploys by Framework</div>
+        <div id="fw-chart"></div>
+      </div>
+      <div class="card card-sm">
+        <div style="font-family:var(--display);font-size:14.5px;font-weight:700;color:var(--text);margin-bottom:14px">Deploy Type</div>
+        <div id="type-chart"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-family:var(--display);font-size:15px;font-weight:700;color:var(--text);margin-bottom:3px">Activity Log</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:16px">Recent deployment activity</div>
+      <div id="activity-log"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ DOCS ════ -->
+<div id="pg-docs" class="hidden">
+  <div class="inner-wrap fade" style="max-width:1060px">
+    <div class="pg-head"><div class="pg-title">Documentation</div><div class="pg-sub">Everything you need to get started with UsaHost.</div></div>
+    <div class="docs-layout">
+      <div class="docs-toc">
+        <div class="docs-toc-title">On this page</div>
+        <a class="docs-toc-item active" href="#doc-start">Getting Started</a>
+        <a class="docs-toc-item docs-toc-sub" href="#doc-login">Signing In</a>
+        <a class="docs-toc-item docs-toc-sub" href="#doc-github">GitHub Deploy</a>
+        <a class="docs-toc-item docs-toc-sub" href="#doc-upload">Manual Upload</a>
+        <a class="docs-toc-item" href="#doc-manage">Managing Sites</a>
+        <a class="docs-toc-item" href="#doc-settings">Settings</a>
+        <a class="docs-toc-item docs-toc-sub" href="#doc-themes">Themes</a>
+        <a class="docs-toc-item" href="#doc-faq">FAQ</a>
+      </div>
+      <div class="docs-content">
+        <h2 id="doc-start">Getting Started</h2>
+        <p>UsaHost is a zero-config static site deployer. Deploy any static website from a GitHub repository or by uploading a single HTML file — no CLI, no build step, no config files needed.</p>
+        <div class="docs-callout"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent-b)" stroke-width="2"><use href="#ico-info"/></svg><p>UsaHost uses GitHub's raw content API and HTMLPreview to serve your files. No credentials are ever stored or transmitted to our servers — authentication is handled entirely by GitHub OAuth.</p></div>
+        <h3 id="doc-login">Signing In</h3>
+        <p>Click <strong>Sign in with GitHub</strong> on the homepage. You'll be redirected to GitHub's secure OAuth page where you can approve access. After approval, GitHub redirects you back to UsaHost — no passwords or tokens are ever stored in your browser.</p>
+        <div class="docs-callout tip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><use href="#ico-lightbulb"/></svg><p>UsaHost requests only the <code>read:user</code> and <code>user:email</code> scopes — it can never modify your repositories or access private data.</p></div>
+        <h3 id="doc-github">GitHub Deploy</h3>
+        <p>Select any public repository that contains an <code>index.html</code> file at the root level. UsaHost will scan branches like <code>main</code>, <code>master</code>, <code>gh-pages</code>, <code>dev</code>, and <code>preview</code>.</p>
+        <pre>your-repo/
+├── index.html   ← Required
+├── style.css
+├── app.js
+└── ...</pre>
+        <p>After selecting a repo, choose your branch and a unique slug for your site URL.</p>
+        <h3 id="doc-upload">Manual Upload</h3>
+        <p>Drag and drop or click to select a single <code>.html</code> file. Your file is stored locally in your browser — nothing is sent to a server. The generated preview link uses a base64-encoded data URL.</p>
+        <div class="docs-callout warn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--yellow)" stroke-width="2"><use href="#ico-triangle-warn"/></svg><p>Manual upload only supports a <strong>single HTML file</strong>. All CSS and JS must be inline or use CDN links. External file references won't work.</p></div>
+        <h2 id="doc-manage">Managing Sites</h2>
+        <p>All your deployed projects appear in <strong>My Projects</strong>. Click any project card or the Manage button to open the detail modal where you can visit, redeploy, copy the link, or delete the project.</p>
+        <h2 id="doc-settings">Settings</h2>
+        <p>Access Settings from the sidebar to customize your UsaHost experience, including themes, deploy options, and notifications.</p>
+        <h3 id="doc-themes">Themes</h3>
+        <p>UsaHost supports 7 color themes: Midnight, Cosmic, Ember, Arctic, Forest, Dawn, and Rose. Switch themes using the color strip at the bottom of the sidebar or in Settings → Appearance.</p>
+        <h2 id="doc-faq">FAQ</h2>
+        <p><strong>Is my data private?</strong> Yes. UsaHost uses GitHub OAuth — we never see your password. Your GitHub access token is stored in a secure <code>httpOnly</code> cookie and never exposed to JavaScript.</p>
+        <p><strong>Can I deploy private repositories?</strong> No — UsaHost only works with public repositories. The OAuth scope does not include private repo access.</p>
+        <p><strong>Why does my site show a 404?</strong> Ensure your repository has an <code>index.html</code> file at the root of the selected branch, not inside a subdirectory.</p>
+        <p><strong>What's the rate limit?</strong> Because you sign in via GitHub OAuth, your API calls are authenticated and benefit from 5,000 requests per hour automatically — no manual PAT required.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ SETTINGS ════ -->
+<div id="pg-settings" class="hidden">
+  <div class="inner-wrap fade">
+    <div class="pg-head"><div class="pg-title">Settings</div><div class="pg-sub">Customize your UsaHost experience.</div></div>
+
+    <div class="settings-block">
+      <h4>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent-b)" stroke-width="2"><use href="#ico-palette"/></svg>
+        Appearance
+      </h4>
+      <div class="settings-row">
+        <div><div class="settings-label">Theme</div><div class="settings-hint">Choose your color palette</div></div>
+        <div></div>
+      </div>
+      <div class="theme-grid" id="settings-theme-grid" style="margin-top:10px;margin-bottom:10px">
+        <div class="theme-tile active" data-theme="midnight"><span class="theme-name">Midnight</span></div>
+        <div class="theme-tile" data-theme="cosmic"><span class="theme-name">Cosmic</span></div>
+        <div class="theme-tile" data-theme="ember"><span class="theme-name">Ember</span></div>
+        <div class="theme-tile" data-theme="arctic"><span class="theme-name">Arctic</span></div>
+        <div class="theme-tile" data-theme="forest"><span class="theme-name">Forest</span></div>
+        <div class="theme-tile" data-theme="dawn"><span class="theme-name">Dawn</span></div>
+        <div class="theme-tile" data-theme="rose"><span class="theme-name">Rose</span></div>
+      </div>
+      <div class="settings-row">
+        <div><div class="settings-label">Reduce Motion</div><div class="settings-hint">Minimize animations</div></div>
+        <label class="toggle"><input type="checkbox" id="opt-reduce-motion"><span class="toggle-track"></span></label>
+      </div>
+    </div>
+
+    <div class="settings-block">
+      <h4>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent-b)" stroke-width="2"><use href="#ico-rocket"/></svg>
+        Deploy Options
+      </h4>
+      <div class="settings-row">
+        <div><div class="settings-label">Auto-detect Framework</div><div class="settings-hint">Scan for package.json, vite.config, etc.</div></div>
+        <label class="toggle"><input type="checkbox" id="opt-fw-detect" checked><span class="toggle-track"></span></label>
+      </div>
+      <div class="settings-row">
+        <div><div class="settings-label">Scan All Branches</div></div>
+        <label class="toggle"><input type="checkbox" id="opt-all-branches" checked><span class="toggle-track"></span></label>
+      </div>
+      <div class="settings-row">
+        <div><div class="settings-label">Confetti on Deploy</div></div>
+        <label class="toggle"><input type="checkbox" id="opt-confetti" checked><span class="toggle-track"></span></label>
+      </div>
+    </div>
+
+    <div class="settings-block">
+      <h4>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent-b)" stroke-width="2"><use href="#ico-bell"/></svg>
+        Notifications
+      </h4>
+      <div class="settings-row">
+        <div><div class="settings-label">In-App Notifications</div></div>
+        <label class="toggle"><input type="checkbox" id="opt-notifs" checked><span class="toggle-track"></span></label>
+      </div>
+      <div class="settings-row">
+        <div><div class="settings-label">Duration</div></div>
+        <select class="select-field" id="opt-notif-dur">
+          <option value="2000">2s</option>
+          <option value="3500" selected>3.5s</option>
+          <option value="5000">5s</option>
+        </select>
+      </div>
+      <div class="settings-row">
+        <div><div class="settings-label">Test Notification</div></div>
+        <button class="btn btn-soft btn-sm" id="test-notif">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-bell"/></svg>
+          Send test
+        </button>
+      </div>
+    </div>
+
+    <!-- ▼ CHANGED: Removed GitHub PAT section — OAuth handles auth natively -->
+    <div class="settings-block">
+      <h4>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent-b)" stroke-width="2"><use href="#ico-shield"/></svg>
+        GitHub OAuth
+      </h4>
+      <div class="settings-row">
+        <div><div class="settings-label">Authentication</div><div class="settings-hint">Signed in via GitHub OAuth — 5,000 req/hr</div></div>
+        <span class="chip ok"><span class="dot"></span>Active</span>
+      </div>
+      <div class="settings-row">
+        <div><div class="settings-label">Scopes</div><div class="settings-hint">What UsaHost can access</div></div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">
+          <span class="fw-badge fw-vanilla">read:user</span>
+          <span class="fw-badge fw-vanilla">user:email</span>
+        </div>
+      </div>
+      <div class="settings-row">
+        <div><div class="settings-label">Re-authenticate</div><div class="settings-hint">Force a fresh login</div></div>
+        <button class="btn btn-ghost btn-sm" id="reauth-btn">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-refresh"/></svg>
+          Re-auth
+        </button>
+      </div>
+    </div>
+
+    <div class="settings-block">
+      <h4>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent-b)" stroke-width="2"><use href="#ico-info"/></svg>
+        Account & Data
+      </h4>
+      <div class="settings-row"><div class="settings-label">Version</div><span style="font-family:var(--mono);font-size:12px;color:var(--accent-b)">4.0.0</span></div>
+      <div class="settings-row"><div class="settings-label">GitHub User</div><span id="settings-user" style="font-family:var(--mono);font-size:12px;color:var(--text2)">—</span></div>
+      <div class="settings-row"><div class="settings-label">Storage Used</div><span id="storage-info" style="font-family:var(--mono);font-size:12px;color:var(--text2)">—</span></div>
+      <div class="settings-row"><div class="settings-label">Total Projects</div><span id="settings-proj-count" style="font-family:var(--mono);font-size:12px;color:var(--text2)">—</span></div>
+      <div class="settings-row">
+        <div></div>
+        <div style="display:flex;gap:7px">
+          <button class="btn btn-ghost btn-sm" id="export-data-btn">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-download"/></svg>
+            Export
+          </button>
+          <button class="btn btn-danger btn-sm" id="clear-data-btn">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-trash"/></svg>
+            Clear all
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="app-footer hidden" id="app-footer">
+  <div>🚀 UsaHost <span style="font-family:var(--mono);font-size:10px">v4.0</span> · GitHub OAuth · No credentials stored</div>
+  <span style="font-family:var(--mono);font-size:10px">Made with ♥ for developers</span>
+</footer>
+</div><!-- /main -->
+
+<!-- ════ PROJECT MODAL ════ -->
+<div class="modal-bg" id="proj-modal">
+  <div class="modal-box">
+    <div class="modal-hd">
+      <div class="modal-ico" id="modal-ico">
+        <svg viewBox="0 0 24 24"><use href="#ico-globe"/></svg>
+      </div>
+      <div>
+        <div class="modal-title" id="modal-title">—</div>
+        <div class="modal-sub" id="modal-sub">—</div>
+      </div>
+      <button class="modal-close" id="modal-close-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-x"/></svg>
+      </button>
+    </div>
+
+    <div class="modal-field"><span class="modal-lbl">Status</span><div id="modal-status"></div></div>
+    <div class="modal-field"><span class="modal-lbl">Short Link</span><div class="modal-val"><a id="modal-short" href="#" target="_blank"></a></div></div>
+    <div class="modal-field"><span class="modal-lbl">Preview URL</span><div class="modal-val"><a id="modal-preview" href="#" target="_blank" style="font-size:11px;word-break:break-all"></a></div></div>
+    <div class="modal-field" id="modal-repo-row"><span class="modal-lbl">Repository</span><div class="modal-val" id="modal-repo">—</div></div>
+    <div class="modal-field"><span class="modal-lbl">Branch / Type</span><div class="modal-val" id="modal-branch">—</div></div>
+    <div class="modal-field"><span class="modal-lbl">Framework</span><div class="modal-val" id="modal-fw">—</div></div>
+    <div class="modal-field"><span class="modal-lbl">Deployed</span><div class="modal-val" id="modal-date">—</div></div>
+
+    <div class="modal-footer">
+      <button class="btn btn-soft" id="modal-visit">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-eye"/></svg>
+        Visit
+      </button>
+      <button class="btn btn-ghost" id="modal-redeploy">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-refresh"/></svg>
+        Redeploy
+      </button>
+      <button class="btn btn-ghost" id="modal-copy-link">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-copy"/></svg>
+        Copy
+      </button>
+      <button class="btn btn-danger" id="modal-delete">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-trash"/></svg>
+        Delete
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
