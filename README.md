@@ -145,3 +145,8 @@ Update your GitHub OAuth App:
 - **Callback URL**: `https://your-domain.com/auth/github/callback`
 
 Deploy to any Node.js host (Railway, Fly.io, Render, VPS, etc.).
+
+---
+
+<p align="center">🎮 <strong>Created by <a href="https://github.com/Usa-bunny">Usa-bunny</a></strong></p>
+
